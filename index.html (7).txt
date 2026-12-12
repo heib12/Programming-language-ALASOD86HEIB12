@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ALASOD86HEIB12 - مترجم وبيئة البرمجة</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#020617;color:#f1f5f9;min-height:100vh;padding:12px;display:flex;justify-content:center;align-items:center}
+.app{width:100%;max-width:1024px;background:#0f172a;border:1px solid #1e293b;border-radius:12px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.dev-btn{background:#0284c7;color:#fff}
+.dev-btn:hover{background:#0ea5e9}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #1e293b;background:#0f172a}
+.brand h1{font-size:16px;font-weight:700;color:#34d399;direction:ltr;text-align:right}
+.brand p{font-size:12px;color:#94a3b8;margin-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{cursor:pointer;border:none;border-radius:6px;padding:7px 12px;font-size:12px;font-weight:600;background:#1e293b;color:#e2e8f0}
+button:hover{background:#334155}
+.run{background:#059669;color:#fff}
+.run:hover{background:#10b981}
+.docs{display:none;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px 16px;background:#020617;border-bottom:1px solid #1e293b;font-size:12px}
+.doc-card{background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px}
+.doc-card b{color:#34d399;display:block;margin-bottom:4px}
+.doc-card pre{font-family:monospace;font-size:11px;color:#cbd5e1;direction:ltr;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:1fr}
+@media(min-width:860px){.grid{grid-template-columns:1fr 1fr}}
+.pane{display:flex;flex-direction:column;background:#020617;min-height:360px}
+.pane:first-child{border-bottom:1px solid #1e293b}
+@media(min-width:860px){.pane:first-child{border-bottom:none;border-left:1px solid #1e293b}}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;font-size:12px;color:#94a3b8}
+.editor-wrap{display:flex;flex:1;direction:ltr}
+.lines{padding:12px 8px;background:#0b1220;color:#475569;font-family:monospace;font-size:13px;line-height:22px;text-align:right;user-select:none;border-right:1px solid #1e293b}
+textarea{flex:1;width:100%;min-height:320px;padding:12px;background:transparent;color:#f8fafc;border:none;outline:none;resize:none;font-family:monospace;font-size:13px;line-height:22px}
+.console{flex:1;padding:12px;font-family:monospace;font-size:13px;overflow:auto;min-height:260px}
+.out-line{color:#6ee7b7;margin-bottom:4px;white-space:pre-wrap;word-break:break-word}
+.out-line span{color:#475569}
+.err-box{margin-top:8px;padding:10px;border-radius:8px;background:rgba(127,29,29,.45);border:1px solid rgba(220,38,38,.5);color:#fca5a5;font-size:12px}
+.empty{color:#475569;font-style:italic}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;background:#091022;border-bottom:1px solid #1e293b}
+.tab-btn{background:transparent;color:#94a3b8;padding:6px 12px;border-radius:6px;font-size:12px}
+.tab-btn.active{background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(16,185,129,.35)}
+.info-page{padding:20px;line-height:1.7;font-size:13px;color:#cbd5e1}
+.info-page h2{font-size:17px;color:#fff;margin-bottom:10px;border-bottom:1px solid #1e293b;padding-bottom:8px}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.info-card{background:#020617;border:1px solid #1e293b;border-radius:8px;padding:12px}
+.info-card h3{color:#34d399;font-size:13px;margin-bottom:6px}
+.info-card pre{font-family:monospace;font-size:11px;direction:ltr;background:#0f172a;padding:8px;border-radius:6px;margin-top:6px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="appRoot" class="app">
+  <div class="top">
+    <div class="brand"><h1>ALASOD86HEIB12</h1><p id="deviceSubtitle"></p></div>
+    <div class="actions">
+      <button data-ex="0">البداية</button>
+      <button data-ex="1">الدوال</button>
+      <button data-ex="2">المصفوفات</button>
+      <button id="docsBtn">الدليل</button>
+      <input id="openFileInput" type="file" accept=".alasod,.txt" style="display:none" />
+      <button id="openFileBtn">فتح ملف</button>
+      <button id="saveFileBtn">حفظ الكود</button>
+      <span id="otherDevices" style="display:inline-flex;flex-wrap:wrap;gap:6px"></span>
+      <button id="runBtn" class="run">&#9654; تشغيل</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="ide">المحرر والمترجم</button>
+    <button class="tab-btn" data-tab="guide">شرح اللغة</button>
+    <button class="tab-btn" data-tab="about">من نحن</button>
+    <button class="tab-btn" data-tab="privacy">سياسة الخصوصية</button>
+  </div>
+  <div data-panel="ide">
+  <div id="docs" class="docs">
+    <div class="doc-card"><b>المتغيرات والطباعة</b><pre>let x = 10;
+println("x = " + x);</pre></div>
+    <div class="doc-card"><b>الشروط والحلقات</b><pre>if (x &gt; 5) { ... }
+for (let i=0; i&lt;5; i=i+1) { ... }</pre></div>
+    <div class="doc-card"><b>الدوال والمصفوفات</b><pre>func add(a,b){ return a+b; }
+let arr = [1, 2]; push(arr, 3);</pre></div>
+  </div>
+  <div class="grid">
+    <div class="pane">
+      <div class="bar"><span dir="ltr">main.alasod</span><span>محرر الكود</span></div>
+      <div class="editor-wrap"><div id="lines" class="lines"></div><textarea id="editor" spellcheck="false"></textarea></div>
+    </div>
+    <div class="pane">
+      <div class="bar"><span>المخرجات</span><div><span id="meta"></span> &nbsp; <button id="clearBtn">مسح</button></div></div>
+      <div id="console" class="console"></div>
+    </div>
+  </div>
+  </div>
+  <div data-panel="guide" class="info-page" style="display:none">
+    <h2>شرح لغة ALASOD86HEIB12</h2>
+    <p>لغة ALASOD86HEIB12 لغة برمجة واضحة تعمل عبر مترجم حقيقي يقرأ الكود وينفذه محلياً مع كشف الأخطاء برقم السطر.</p>
+    <div class="info-grid">
+      <div class="info-card"><h3>المتغيرات والطباعة</h3><pre>let name = "ALASOD86HEIB12";
+println("مرحباً " + name);</pre></div>
+      <div class="info-card"><h3>الشروط والحلقات</h3><pre>for (let i=1; i&lt;=3; i=i+1) {
+  if (i == 2) { println("المنتصف"); }
+}</pre></div>
+      <div class="info-card"><h3>الدوال والمصفوفات</h3><pre>func mul(a, b) { return a * b; }
+let nums = [1, 2]; push(nums, 3);</pre></div>
+    </div>
+  </div>
+  <div data-panel="about" class="info-page" style="display:none">
+    <h2>من نحن</h2>
+    <p>مشروع ALASOD86HEIB12 مبادرة برمجية مستقلة تهدف لتقديم لغة برمجة بسيطة وعملية تشتغل على الجوال والتابلت والكمبيوتر بدون تعقيد.</p>
+  </div>
+  <div data-panel="privacy" class="info-page" style="display:none">
+    <h2>سياسة الخصوصية</h2>
+    <p>جميع الأكواد تُعالج محلياً داخل جهازك ومتصفحك فقط، ولا يتم إرسال أي بيانات أو أكواد إلى خوادم خارجية أو جمع معلومات شخصية أو تتبع.</p>
+  </div>
+</div>
+<script>
+
+(function() {
+  var KEYWORDS = {
+    "let": "LET", "var": "LET", "func": "FUNC", "fn": "FUNC",
+    "return": "RETURN", "if": "IF", "else": "ELSE",
+    "while": "WHILE", "for": "FOR", "true": "TRUE",
+    "false": "FALSE", "null": "NULL"
+  };
+
+  function LangError(msg, line) {
+    this.message = "Line " + line + ": " + msg;
+    this.line = line;
+  }
+
+  function tokenize(source) {
+    var tokens = [];
+    var i = 0;
+    var line = 1;
+    while (i < source.length) {
+      var ch = source[i];
+      if (ch === "\n") { line++; i++; continue; }
+      if (/\s/.test(ch)) { i++; continue; }
+      if (ch === "/" && source[i + 1] === "/") {
+        while (i < source.length && source[i] !== "\n") i++;
+        continue;
+      }
+      if (ch === "/" && source[i + 1] === "*") {
+        i += 2;
+        while (i < source.length && !(source[i] === "*" && source[i + 1] === "/")) {
+          if (source[i] === "\n") line++;
+          i++;
+        }
+        i += 2;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        var quote = ch;
+        i++;
+        var str = "";
+        while (i < source.length && source[i] !== quote) {
+          if (source[i] === "\\") {
+            i++;
+            var esc = source[i];
+            if (esc === "n") str += "\n";
+            else if (esc === "t") str += "\t";
+            else str += (esc || "");
+          } else {
+            if (source[i] === "\n") line++;
+            str += source[i];
+          }
+          i++;
+        }
+        if (i >= source.length) throw new LangError("Unterminated string literal", line);
+        i++;
+        tokens.push({ type: "STRING", value: str, line: line });
+        continue;
+      }
+      if (/[0-9]/.test(ch)) {
+        var num = "";
+        while (i < source.length && /[0-9.]/.test(source[i])) num += source[i++];
+        tokens.push({ type: "NUMBER", value: num, line: line });
+        continue;
+      }
+      if (/[a-zA-Z_\u0600-\u06FF]/.test(ch)) {
+        var id = "";
+        while (i < source.length && /[a-zA-Z0-9_\u0600-\u06FF]/.test(source[i])) id += source[i++];
+        var kw = Object.prototype.hasOwnProperty.call(KEYWORDS, id) ? KEYWORDS[id] : null;
+        tokens.push({ type: kw || "IDENT", value: id, line: line });
+        continue;
+      }
+      var two = source.slice(i, i + 2);
+      if (two === "==") { tokens.push({ type: "EQEQ", value: two, line: line }); i += 2; continue; }
+      if (two === "!=") { tokens.push({ type: "NEQ", value: two, line: line }); i += 2; continue; }
+      if (two === "<=") { tokens.push({ type: "LTE", value: two, line: line }); i += 2; continue; }
+      if (two === ">=") { tokens.push({ type: "GTE", value: two, line: line }); i += 2; continue; }
+      if (two === "&&") { tokens.push({ type: "AND", value: two, line: line }); i += 2; continue; }
+      if (two === "||") { tokens.push({ type: "OR", value: two, line: line }); i += 2; continue; }
+      var singles = {
+        "+": "PLUS", "-": "MINUS", "*": "STAR", "/": "SLASH", "%": "PERCENT",
+        "=": "EQ", "<": "LT", ">": "GT", "!": "BANG",
+        "(": "LPAREN", ")": "RPAREN", "{": "LBRACE", "}": "RBRACE",
+        "[": "LBRACKET", "]": "RBRACKET", ",": "COMMA", ";": "SEMI"
+      };
+      if (singles[ch]) {
+        tokens.push({ type: singles[ch], value: ch, line: line });
+        i++;
+        continue;
+      }
+      throw new LangError("Unexpected character '" + ch + "'", line);
+    }
+    tokens.push({ type: "EOF", value: "", line: line });
+    return tokens;
+  }
+
+  function parseTokens(tokens) {
+    var pos = 0;
+    function peek() { return tokens[pos]; }
+    function prev() { return tokens[pos - 1]; }
+    function isAtEnd() { return peek().type === "EOF"; }
+    function advance() { if (!isAtEnd()) pos++; return prev(); }
+    function check(t) { return !isAtEnd() && peek().type === t; }
+    function match() {
+      for (var k = 0; k < arguments.length; k++) {
+        if (check(arguments[k])) { advance(); return true; }
+      }
+      return false;
+    }
+    function consume(t, msg) {
+      if (check(t)) return advance();
+      throw new LangError(msg, peek().line);
+    }
+    function skipSemi() { match("SEMI"); }
+
+    function declaration() {
+      if (match("FUNC")) return funcDecl();
+      if (match("LET")) return letDecl();
+      return statement();
+    }
+    function funcDecl() {
+      var nameTok = consume("IDENT", "Expected function name");
+      consume("LPAREN", "Expected '(' after function name");
+      var params = [];
+      if (!check("RPAREN")) {
+        do { params.push(consume("IDENT", "Expected parameter name").value); } while (match("COMMA"));
+      }
+      consume("RPAREN", "Expected ')' after parameters");
+      consume("LBRACE", "Expected '{' before function body");
+      return { kind: "func", name: nameTok.value, params: params, body: blockBody(), line: nameTok.line };
+    }
+    function letDecl() {
+      var nameTok = consume("IDENT", "Expected variable name");
+      consume("EQ", "Expected '=' after variable name");
+      var init = expression();
+      skipSemi();
+      return { kind: "let", name: nameTok.value, init: init, line: nameTok.line };
+    }
+    function statement() {
+      if (match("IF")) return ifStmt();
+      if (match("WHILE")) return whileStmt();
+      if (match("FOR")) return forStmt();
+      if (match("RETURN")) return returnStmt();
+      if (match("LBRACE")) return { kind: "block", stmts: blockBody(), line: prev().line };
+      var line = peek().line;
+      var expr = expression();
+      skipSemi();
+      return { kind: "expr", expr: expr, line: line };
+    }
+    function blockBody() {
+      var stmts = [];
+      while (!check("RBRACE") && !isAtEnd()) stmts.push(declaration());
+      consume("RBRACE", "Expected '}' after block");
+      return stmts;
+    }
+    function ifStmt() {
+      var line = prev().line;
+      consume("LPAREN", "Expected '(' after 'if'");
+      var cond = expression();
+      consume("RPAREN", "Expected ')' after condition");
+      var thenB = statement();
+      var elseB = match("ELSE") ? statement() : null;
+      return { kind: "if", cond: cond, thenBranch: thenB, elseBranch: elseB, line: line };
+    }
+    function whileStmt() {
+      var line = prev().line;
+      consume("LPAREN", "Expected '(' after 'while'");
+      var cond = expression();
+      consume("RPAREN", "Expected ')' after condition");
+      return { kind: "while", cond: cond, body: statement(), line: line };
+    }
+    function forStmt() {
+      var line = prev().line;
+      consume("LPAREN", "Expected '(' after 'for'");
+      var init = null;
+      if (match("SEMI")) {
+        init = null;
+      } else if (match("LET")) {
+        init = letDecl();
+      } else {
+        var e = expression();
+        consume("SEMI", "Expected ';' after loop initializer");
+        init = { kind: "expr", expr: e, line: line };
+      }
+      var cond = !check("SEMI") ? expression() : { kind: "literal", value: true, line: line };
+      consume("SEMI", "Expected ';' after loop condition");
+      var inc = !check("RPAREN") ? expression() : null;
+      consume("RPAREN", "Expected ')' after for clauses");
+      var body = statement();
+      if (inc) body = { kind: "block", stmts: [body, { kind: "expr", expr: inc, line: line }], line: line };
+      var loop = { kind: "while", cond: cond, body: body, line: line };
+      if (init) return { kind: "block", stmts: [init, loop], line: line };
+      return loop;
+    }
+    function returnStmt() {
+      var line = prev().line;
+      var value = null;
+      if (!check("SEMI") && !check("RBRACE") && !isAtEnd()) value = expression();
+      skipSemi();
+      return { kind: "return", value: value, line: line };
+    }
+    function expression() { return assignment(); }
+    function assignment() {
+      var expr = or();
+      if (match("EQ")) {
+        var line = prev().line;
+        var val = assignment();
+        if (expr.kind === "var") return { kind: "assign", name: expr.name, value: val, line: line };
+        if (expr.kind === "index") return { kind: "indexAssign", target: expr.target, index: expr.index, value: val, line: line };
+        throw new LangError("Invalid assignment target", line);
+      }
+      return expr;
+    }
+    function or() {
+      var expr = and();
+      while (match("OR")) {
+        var op = prev().value; var line = prev().line;
+        expr = { kind: "binary", op: op, left: expr, right: and(), line: line };
+      }
+      return expr;
+    }
+    function and() {
+      var expr = equality();
+      while (match("AND")) {
+        var op = prev().value; var line = prev().line;
+        expr = { kind: "binary", op: op, left: expr, right: equality(), line: line };
+      }
+      return expr;
+    }
+    function equality() {
+      var expr = comparison();
+      while (match("EQEQ", "NEQ")) {
+        var op = prev().value; var line = prev().line;
+        expr = { kind: "binary", op: op, left: expr, right: comparison(), line: line };
+      }
+      return expr;
+    }
+    function comparison() {
+      var expr = term();
+      while (match("LT", "GT", "LTE", "GTE")) {
+        var op = prev().value; var line = prev().line;
+        expr = { kind: "binary", op: op, left: expr, right: term(), line: line };
+      }
+      return expr;
+    }
+    function term() {
+      var expr = factor();
+      while (match("PLUS", "MINUS")) {
+        var op = prev().value; var line = prev().line;
+        expr = { kind: "binary", op: op, left: expr, right: factor(), line: line };
+      }
+      return expr;
+    }
+    function factor() {
+      var expr = unary();
+      while (match("STAR", "SLASH", "PERCENT")) {
+        var op = prev().value; var line = prev().line;
+        expr = { kind: "binary", op: op, left: expr, right: unary(), line: line };
+      }
+      return expr;
+    }
+    function unary() {
+      if (match("BANG", "MINUS")) {
+        var op = prev().value; var line = prev().line;
+        return { kind: "unary", op: op, right: unary(), line: line };
+      }
+      return postfix();
+    }
+    function postfix() {
+      var expr = primary();
+      while (true) {
+        if (match("LPAREN")) {
+          var line = prev().line;
+          var args = [];
+          if (!check("RPAREN")) {
+            do { args.push(expression()); } while (match("COMMA"));
+          }
+          consume("RPAREN", "Expected ')' after arguments");
+          expr = { kind: "call", callee: expr, args: args, line: line };
+        } else if (match("LBRACKET")) {
+          var line2 = prev().line;
+          var idx = expression();
+          consume("RBRACKET", "Expected ']' after index");
+          expr = { kind: "index", target: expr, index: idx, line: line2 };
+        } else break;
+      }
+      return expr;
+    }
+    function primary() {
+      var tok = peek();
+      if (match("NUMBER")) return { kind: "literal", value: Number(tok.value), line: tok.line };
+      if (match("STRING")) return { kind: "literal", value: tok.value, line: tok.line };
+      if (match("TRUE")) return { kind: "literal", value: true, line: tok.line };
+      if (match("FALSE")) return { kind: "literal", value: false, line: tok.line };
+      if (match("NULL")) return { kind: "literal", value: null, line: tok.line };
+      if (match("IDENT")) return { kind: "var", name: tok.value, line: tok.line };
+      if (match("LPAREN")) {
+        var e = expression();
+        consume("RPAREN", "Expected ')' after expression");
+        return e;
+      }
+      if (match("LBRACKET")) {
+        var els = [];
+        if (!check("RBRACKET")) {
+          do { els.push(expression()); } while (match("COMMA"));
+        }
+        consume("RBRACKET", "Expected ']' after array elements");
+        return { kind: "array", elements: els, line: tok.line };
+      }
+      throw new LangError("Unexpected token '" + (tok.value || tok.type) + "'", tok.line);
+    }
+
+    var stmts = [];
+    while (!isAtEnd()) stmts.push(declaration());
+    return stmts;
+  }
+
+  function ReturnSignal(val) { this.value = val; }
+  function Env(parent) {
+    this.values = Object.create(null);
+    this.parent = parent || null;
+  }
+  Env.prototype.define = function(name, val) { this.values[name] = val; };
+  Env.prototype.get = function(name, line) {
+    if (Object.prototype.hasOwnProperty.call(this.values, name)) return this.values[name];
+    if (this.parent) return this.parent.get(name, line);
+    throw new LangError("Undefined variable '" + name + "'", line);
+  };
+  Env.prototype.assign = function(name, val, line) {
+    if (Object.prototype.hasOwnProperty.call(this.values, name)) {
+      this.values[name] = val;
+      return val;
+    }
+    if (this.parent) return this.parent.assign(name, val, line);
+    throw new LangError("Undefined variable '" + name + "'", line);
+  };
+
+  function formatValue(v) {
+    if (v === null) return "null";
+    if (Array.isArray(v)) return "[" + v.map(formatValue).join(", ") + "]";
+    if (typeof v === "object" && v.type === "function") return "<func " + v.name + ">";
+    return String(v);
+  }
+
+  function runALASOD(source) {
+    var start = performance.now();
+    var output = [];
+    var steps = 0;
+    var MAX_STEPS = 100000;
+    try {
+      var tokens = tokenize(source);
+      var ast = parseTokens(tokens);
+      var globalEnv = new Env(null);
+      var builtins = {
+        print: function(args) { output.push(args.map(formatValue).join(" ")); return null; },
+        println: function(args) { output.push(args.map(formatValue).join(" ")); return null; },
+        len: function(args, line) {
+          var a = args[0];
+          if (typeof a === "string" || Array.isArray(a)) return a.length;
+          throw new LangError("len() expects a string or array", line);
+        },
+        push: function(args, line) {
+          var arr = args[0];
+          if (!Array.isArray(arr)) throw new LangError("push() expects an array", line);
+          arr.push(args.length > 1 ? args[1] : null);
+          return arr.length;
+        },
+        str: function(args) { return formatValue(args.length > 0 ? args[0] : null); },
+        num: function(args, line) {
+          var n = Number(args[0]);
+          if (isNaN(n)) throw new LangError("Cannot convert value to number", line);
+          return n;
+        },
+        sqrt: function(args) { return Math.sqrt(Number(args[0] || 0)); },
+        abs: function(args) { return Math.abs(Number(args[0] || 0)); },
+        floor: function(args) { return Math.floor(Number(args[0] || 0)); },
+        round: function(args) { return Math.round(Number(args[0] || 0)); },
+        max: function(args) { return Math.max.apply(null, args.map(Number)); },
+        min: function(args) { return Math.min.apply(null, args.map(Number)); }
+      };
+      function tick(line) {
+        steps++;
+        if (steps > MAX_STEPS) throw new LangError("Execution limit exceeded (possible infinite loop)", line);
+      }
+      function evalExpr(expr, env) {
+        tick(expr.line);
+        switch (expr.kind) {
+          case "literal": return expr.value;
+          case "var": return env.get(expr.name, expr.line);
+          case "assign": return env.assign(expr.name, evalExpr(expr.value, env), expr.line);
+          case "array": return expr.elements.map(function(e) { return evalExpr(e, env); });
+          case "index": {
+            var t = evalExpr(expr.target, env);
+            var idx = evalExpr(expr.index, env);
+            if (typeof idx !== "number") throw new LangError("Index must be a number", expr.line);
+            if (Array.isArray(t)) return idx >= 0 && idx < t.length ? t[idx] : null;
+            if (typeof t === "string") return t[idx] || "";
+            throw new LangError("Cannot index non-array/non-string value", expr.line);
+          }
+          case "indexAssign": {
+            var tgt = evalExpr(expr.target, env);
+            var ix = evalExpr(expr.index, env);
+            var val = evalExpr(expr.value, env);
+            if (!Array.isArray(tgt) || typeof ix !== "number") throw new LangError("Invalid array index assignment", expr.line);
+            tgt[ix] = val;
+            return val;
+          }
+          case "unary": {
+            var r = evalExpr(expr.right, env);
+            if (expr.op === "-") return -Number(r);
+            if (expr.op === "!") return !Boolean(r);
+            return r;
+          }
+          case "binary": {
+            if (expr.op === "&&") return Boolean(evalExpr(expr.left, env)) ? evalExpr(expr.right, env) : false;
+            if (expr.op === "||") return Boolean(evalExpr(expr.left, env)) ? true : evalExpr(expr.right, env);
+            var l = evalExpr(expr.left, env);
+            var rr = evalExpr(expr.right, env);
+            switch (expr.op) {
+              case "+": return (typeof l === "string" || typeof rr === "string") ? formatValue(l) + formatValue(rr) : Number(l) + Number(rr);
+              case "-": return Number(l) - Number(rr);
+              case "*": return Number(l) * Number(rr);
+              case "/": if (Number(rr) === 0) throw new LangError("Division by zero", expr.line); return Number(l) / Number(rr);
+              case "%": return Number(l) % Number(rr);
+              case "==": return l === rr;
+              case "!=": return l !== rr;
+              case "<": return Number(l) < Number(rr);
+              case ">": return Number(l) > Number(rr);
+              case "<=": return Number(l) <= Number(rr);
+              case ">=": return Number(l) >= Number(rr);
+            }
+            return null;
+          }
+          case "call": {
+            var args = expr.args.map(function(a) { return evalExpr(a, env); });
+            if (expr.callee.kind === "var" && Object.prototype.hasOwnProperty.call(builtins, expr.callee.name)) {
+              return builtins[expr.callee.name](args, expr.line);
+            }
+            var fn = evalExpr(expr.callee, env);
+            if (!fn || typeof fn !== "object" || Array.isArray(fn) || fn.type !== "function") {
+              throw new LangError("Target is not callable", expr.line);
+            }
+            var fnEnv = new Env(fn.closure);
+            for (var p = 0; p < fn.params.length; p++) {
+              fnEnv.define(fn.params[p], p < args.length ? args[p] : null);
+            }
+            try {
+              for (var s = 0; s < fn.body.length; s++) execStmt(fn.body[s], fnEnv);
+            } catch (sig) {
+              if (sig instanceof ReturnSignal) return sig.value;
+              throw sig;
+            }
+            return null;
+          }
+        }
+      }
+      function execStmt(stmt, env) {
+        tick(stmt.line);
+        switch (stmt.kind) {
+          case "let": env.define(stmt.name, evalExpr(stmt.init, env)); break;
+          case "expr": evalExpr(stmt.expr, env); break;
+          case "block": {
+            var bEnv = new Env(env);
+            for (var i = 0; i < stmt.stmts.length; i++) execStmt(stmt.stmts[i], bEnv);
+            break;
+          }
+          case "if":
+            if (Boolean(evalExpr(stmt.cond, env))) execStmt(stmt.thenBranch, env);
+            else if (stmt.elseBranch) execStmt(stmt.elseBranch, env);
+            break;
+          case "while":
+            while (Boolean(evalExpr(stmt.cond, env))) execStmt(stmt.body, env);
+            break;
+          case "func":
+            env.define(stmt.name, { type: "function", name: stmt.name, params: stmt.params, body: stmt.body, closure: env });
+            break;
+          case "return":
+            throw new ReturnSignal(stmt.value ? evalExpr(stmt.value, env) : null);
+        }
+      }
+      for (var i = 0; i < ast.length; i++) execStmt(ast[i], globalEnv);
+      return { output: output, error: null, steps: steps, durationMs: Math.round((performance.now() - start) * 100) / 100 };
+    } catch (err) {
+      return { output: output, error: err && err.message ? err.message : String(err), steps: steps, durationMs: Math.round((performance.now() - start) * 100) / 100 };
+    }
+  }
+
+  var EXAMPLES = [
+    '// لغة ALASOD86HEIB12 - برنامج البداية\nlet lang = "ALASOD86HEIB12";\nlet version = 1.0;\nprintln("مرحباً بك في لغة " + lang + " v" + version);\nfor (let i = 1; i <= 5; i = i + 1) {\n  println("الخطوة رقم: " + i);\n}',
+    '// حساب مضروب العدد\nfunc factorial(n) {\n  if (n <= 1) { return 1; }\n  return n * factorial(n - 1);\n}\nfor (let i = 1; i <= 7; i = i + 1) {\n  println("مضروب " + i + " = " + factorial(i));\n}',
+    '// العمل مع المصفوفات\nlet nums = [10, 25, 40, 55];\npush(nums, 70);\nlet sum = 0;\nfor (let i = 0; i < len(nums); i = i + 1) {\n  sum = sum + nums[i];\n}\nprintln("العناصر: " + nums);\nprintln("المجموع: " + sum);'
+  ];
+
+  var editor = document.getElementById("editor");
+  var linesEl = document.getElementById("lines");
+  var consoleEl = document.getElementById("console");
+  var metaEl = document.getElementById("meta");
+  var docsEl = document.getElementById("docs");
+
+  function syncLines() {
+    var count = editor.value.split("\n").length;
+    var html = "";
+    for (var i = 1; i <= count; i++) html += "<div>" + i + "</div>";
+    linesEl.innerHTML = html;
+  }
+
+  function renderRun() {
+    var res = runALASOD(editor.value);
+    metaEl.textContent = res.steps + " خطوة · " + res.durationMs + "ms";
+    var outHtml = "";
+    for (var i = 0; i < res.output.length; i++) {
+      var safe = res.output[i].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      outHtml += '<div class="out-line"><span>&gt;</span> ' + safe + '</div>';
+    }
+    if (res.error) {
+      var safeErr = res.error.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      outHtml += '<div class="err-box" dir="ltr">Error: ' + safeErr + '</div>';
+    }
+    if (!outHtml) outHtml = '<div class="empty">اضغط تشغيل لتنفيذ الكود...</div>';
+    consoleEl.innerHTML = outHtml;
+  }
+
+  document.getElementById("runBtn").onclick = renderRun;
+  document.getElementById("clearBtn").onclick = function() {
+    consoleEl.innerHTML = '<div class="empty">تم مسح المخرجات</div>';
+    metaEl.textContent = "0 خطوة";
+  };
+  document.getElementById("docsBtn").onclick = function() {
+    docsEl.style.display = docsEl.style.display === "grid" ? "none" : "grid";
+  };
+  var exBtns = document.querySelectorAll("[data-ex]");
+  for (var b = 0; b < exBtns.length; b++) {
+    exBtns[b].onclick = function() {
+      editor.value = EXAMPLES[Number(this.getAttribute("data-ex"))];
+      syncLines();
+      renderRun();
+    };
+  }
+  var tabBtns = document.querySelectorAll("[data-tab]");
+  var tabPanels = document.querySelectorAll("[data-panel]");
+  for (var t = 0; t < tabBtns.length; t++) {
+    tabBtns[t].onclick = function() {
+      var target = this.getAttribute("data-tab");
+      for (var p = 0; p < tabPanels.length; p++) {
+        tabPanels[p].style.display = tabPanels[p].getAttribute("data-panel") === target ? "block" : "none";
+      }
+      for (var k = 0; k < tabBtns.length; k++) {
+        tabBtns[k].className = tabBtns[k] === this ? "tab-btn active" : "tab-btn";
+      }
+    };
+  }
+  editor.oninput = syncLines;
+  editor.onkeydown = function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      renderRun();
+    }
+  };
+  var openInput = document.getElementById("openFileInput");
+  var openBtn = document.getElementById("openFileBtn");
+  var saveBtn = document.getElementById("saveFileBtn");
+  if (openBtn && openInput) {
+    openBtn.onclick = function() { openInput.click(); };
+    openInput.onchange = function(ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function() {
+        editor.value = String(reader.result || "");
+        syncLines();
+        renderRun();
+      };
+      reader.readAsText(f);
+    };
+  }
+  if (saveBtn) {
+    saveBtn.onclick = function() {
+      var blob = new Blob([editor.value], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "program.alasod";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+  }
+  var DEVICE_MODE = /*__MODE_START__*/"mobile"/*__MODE_END__*/;
+  var INITIAL_CODE = /*__CODE_START__*/"// لغة ALASOD86HEIB12 - برنامج البداية\nlet lang = \"ALASOD86HEIB12\";\nlet version = 1.0;\n\nprintln(\"مرحباً بك في لغة \" + lang + \" v\" + version);\n\nfor (let i = 1; i \u003c= 5; i = i + 1) {\n  println(\"الخطوة رقم: \" + i);\n}"/*__CODE_END__*/;
+
+  var MODE_META = {
+    desktop: {
+      subtitle: "نسخة الكمبيوتر المستقلة — افتح الملف مباشرة ويعمل بدون إنترنت",
+      maxWidth: "1200px",
+      filename: "alasod86heib12-pc.html",
+      label: "الكمبيوتر"
+    },
+    tablet: {
+      subtitle: "نسخة التابلت المستقلة — مصممة للأجهزة اللوحية وتعمل بدون إنترنت",
+      maxWidth: "1024px",
+      filename: "alasod86heib12-tablet.html",
+      label: "التابلت"
+    },
+    mobile: {
+      subtitle: "نسخة الجوال المستقلة — مصممة للهواتف وتعمل بدون إنترنت",
+      maxWidth: "768px",
+      filename: "alasod86heib12-mobile.html",
+      label: "الجوال"
+    }
+  };
+
+  var appEl = document.getElementById("appRoot");
+  var subtitleEl = document.getElementById("deviceSubtitle");
+  var otherDevicesEl = document.getElementById("otherDevices");
+  var currentMeta = MODE_META[DEVICE_MODE] || MODE_META.mobile;
+  if (appEl) appEl.style.maxWidth = currentMeta.maxWidth;
+  if (subtitleEl) subtitleEl.textContent = currentMeta.subtitle;
+
+  function replaceMarker(str, startTag, endTag, val) {
+    var s = str.indexOf(startTag);
+    var e = str.indexOf(endTag);
+    if (s === -1 || e === -1) return str;
+    return str.slice(0, s + startTag.length) + val + str.slice(e);
+  }
+
+  function downloadDeviceVersion(targetMode) {
+    var targetMeta = MODE_META[targetMode] || MODE_META.mobile;
+    var clone = document.documentElement.cloneNode(true);
+    var cConsole = clone.querySelector("#console");
+    if (cConsole) cConsole.innerHTML = "";
+    var cLines = clone.querySelector("#lines");
+    if (cLines) cLines.innerHTML = "";
+    var cMeta = clone.querySelector("#meta");
+    if (cMeta) cMeta.textContent = "";
+    var cEditor = clone.querySelector("#editor");
+    if (cEditor) cEditor.textContent = "";
+    var cDocs = clone.querySelector("#docs");
+    if (cDocs) cDocs.style.display = "none";
+    var cOther = clone.querySelector("#otherDevices");
+    if (cOther) cOther.innerHTML = "";
+    var cTabs = clone.querySelectorAll("[data-tab]");
+    for (var ct = 0; ct < cTabs.length; ct++) {
+      cTabs[ct].className = cTabs[ct].getAttribute("data-tab") === "ide" ? "tab-btn active" : "tab-btn";
+    }
+    var cPanels = clone.querySelectorAll("[data-panel]");
+    for (var cp = 0; cp < cPanels.length; cp++) {
+      cPanels[cp].style.display = cPanels[cp].getAttribute("data-panel") === "ide" ? "block" : "none";
+    }
+    var cScripts = clone.querySelectorAll("script");
+    if (cScripts.length > 0) {
+      var lastScript = cScripts[cScripts.length - 1];
+      var sText = lastScript.textContent || "";
+      sText = replaceMarker(sText, "/*__MODE_START__*/", "/*__MODE_END__*/", JSON.stringify(targetMode));
+      sText = replaceMarker(sText, "/*__CODE_START__*/", "/*__CODE_END__*/", JSON.stringify(editor.value).replace(/</g, "\\u003c"));
+      lastScript.textContent = sText;
+    }
+    var fullHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+    var blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = targetMeta.filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (otherDevicesEl) {
+    var allModes = ["mobile", "tablet", "desktop"];
+    for (var m = 0; m < allModes.length; m++) {
+      (function(modeKey) {
+        if (modeKey === DEVICE_MODE) return;
+        var btn = document.createElement("button");
+        btn.className = "dev-btn";
+        btn.textContent = "تحميل لـ " + MODE_META[modeKey].label + " (.html)";
+        btn.onclick = function() { downloadDeviceVersion(modeKey); };
+        otherDevicesEl.appendChild(btn);
+      })(allModes[m]);
+    }
+  }
+
+  editor.value = INITIAL_CODE;
+  syncLines();
+  renderRun();
+})();
+
+</script>
+</body>
+</html>
